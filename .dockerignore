@@ -1,0 +1,70 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Documentation
+README.md
+INSTRUCCIONES_PRUEBA.md
+*.md
+
+# Test files
+test_*.py
+*_test.py
+tests/
+
+# Temporary files
+*.tmp
+*.temp
+.DS_Store
+
+# Audio files (no necesarios en la imagen)
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+temp_audio/
+
+# Cache de Whisper (se descargará en runtime)
+~/.cache/whisper/
+
+

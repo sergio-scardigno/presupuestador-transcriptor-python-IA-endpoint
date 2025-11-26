@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  presupuestador:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: presupuestador-api
+    ports:
+      - "8000:8000"
+    environment:
+      # Configuración de Google Gemini
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-1.5-flash}
+      # Configuración de Whisper
+      - WHISPER_MODEL=${WHISPER_MODEL:-base}
+      # Configuración de CORS
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000}
+    volumes:
+      # Montar cache de Whisper para persistir modelos descargados
+      - whisper-cache:/home/appuser/.cache/whisper
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  whisper-cache:
+    driver: local
+
+

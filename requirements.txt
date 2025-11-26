@@ -1,0 +1,10 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+google-generativeai>=0.3.0
+pydantic>=2.9.2
+python-dotenv>=1.0.1
+requests>=2.31.0
+# Whisper se instala desde GitHub para compatibilidad con Python 3.13
+# pip install git+https://github.com/openai/whisper.git
+
