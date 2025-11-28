@@ -3,6 +3,7 @@ import sys
 import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.utils import get_openapi
 from dotenv import load_dotenv
 
 # Cargar variables de entorno primero
@@ -28,6 +29,66 @@ app = FastAPI(
     description="API para transcribir audio y generar presupuestos web usando Whisper y Google Gemini",
     version="1.0.0"
 )
+
+
+def custom_openapi():
+    """
+    Personaliza el schema OpenAPI para asegurar que los endpoints de API requieran autenticación.
+    FastAPI genera automáticamente el esquema de seguridad cuando usamos Security(APIKeyHeader),
+    pero necesitamos asegurarnos de que se aplique correctamente a los endpoints de API.
+    """
+    if app.openapi_schema:
+        return app.openapi_schema
+
+    openapi_schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        description=app.description,
+        routes=app.routes,
+    )
+
+    # FastAPI ya debería haber generado el esquema de seguridad automáticamente
+    # Solo necesitamos asegurarnos de que los endpoints de API lo tengan aplicado
+    # Buscar el nombre del esquema de seguridad generado automáticamente
+    security_schemes = openapi_schema.get("components", {}).get("securitySchemes", {})
+    
+    # Si no hay esquema de seguridad, crearlo manualmente
+    if not security_schemes:
+        if "components" not in openapi_schema:
+            openapi_schema["components"] = {}
+        if "securitySchemes" not in openapi_schema["components"]:
+            openapi_schema["components"]["securitySchemes"] = {}
+        openapi_schema["components"]["securitySchemes"]["APIKeyHeader"] = {
+            "type": "apiKey",
+            "name": "x-api-key",
+            "in": "header",
+            "description": "Token configurado en API_ACCESS_TOKEN. Requerido para todos los endpoints de API.",
+        }
+        security_scheme_name = "APIKeyHeader"
+    else:
+        # Usar el primer esquema de seguridad encontrado (generado por FastAPI)
+        security_scheme_name = list(security_schemes.keys())[0]
+
+    # Aplicar seguridad solo a endpoints de API (/api/*)
+    # Esto hará que los candados aparezcan cerrados en Swagger UI
+    for path, path_data in openapi_schema.get("paths", {}).items():
+        if path.startswith("/api/"):
+            for method, operation in path_data.items():
+                if isinstance(operation, dict) and method.lower() in ["get", "post", "put", "delete", "patch", "options", "head"]:
+                    # Asegurar que el security esté configurado (puede que FastAPI ya lo haya hecho)
+                    if "security" not in operation or not operation["security"]:
+                        operation["security"] = [{security_scheme_name: []}]
+                    else:
+                        # Si ya existe, asegurarse de que incluya nuestro esquema
+                        security_list = operation["security"]
+                        if not any(security_scheme_name in sec for sec in security_list):
+                            security_list.append({security_scheme_name: []})
+
+    app.openapi_schema = openapi_schema
+    return app.openapi_schema
+
+
+app.openapi = custom_openapi
 
 # Configurar CORS
 # Por defecto, permitir localhost y también acceso directo desde navegador

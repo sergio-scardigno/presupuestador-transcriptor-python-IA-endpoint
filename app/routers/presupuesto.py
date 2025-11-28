@@ -1,7 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends, Security
 import logging
 from app.models.schemas import PresupuestoRequest, PresupuestoResponse
 from app.services.gemini_service import generate_presupuesto
+from app.auth import validate_api_token, api_key_header
 
 logger = logging.getLogger(__name__)
 
@@ -9,13 +10,19 @@ router = APIRouter(prefix="/api", tags=["presupuesto"])
 
 
 @router.post("/presupuesto", response_model=PresupuestoResponse)
-async def presupuesto_endpoint(request: PresupuestoRequest):
+async def presupuesto_endpoint(
+    request: PresupuestoRequest,
+    api_key: str = Security(api_key_header)
+):
     """
     Endpoint para generar un presupuesto web a partir de texto transcrito.
     
     Analiza el texto usando Google Gemini y genera un presupuesto estructurado
     con características detectadas, desglose de precios y descripción textual.
+    Requiere el header x-api-key con un token válido.
     """
+    # Validar el token
+    validate_api_token(api_key)
     try:
         texto = request.texto.strip()
         

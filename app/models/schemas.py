@@ -18,6 +18,7 @@ class CaracteristicasDetectadas(BaseModel):
     funcionalidades: List[str]
     integraciones: List[str]
     tipo_sitio: Optional[str] = None
+    precio_tipo_sitio: Optional[float] = None
     complejidad_diseno: Optional[str] = None
 
 

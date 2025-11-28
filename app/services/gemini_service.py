@@ -75,24 +75,34 @@ def get_preset_prompt() -> str:
 ⚠️ CRÍTICO: DEBES USAR NÚMEROS ESPECÍFICOS, NO RANGOS. Por ejemplo, usa 1500 NO "$500 - $2,000"
 
 GUÍAS DE PRECIOS (en USD - elige un número específico dentro de cada rango):
-- Landing page simple (1-3 páginas): $800 - $2,000 (ejemplo: 1400)
-- Landing page con diseño premium: $2,000 - $4,000 (ejemplo: 3000)
-- Sitio corporativo (5-10 páginas): $4,000 - $10,000 (ejemplo: 7000)
-- E-commerce básico (hasta 50 productos): $4,000 - $8,000 (ejemplo: 6000)
-- E-commerce completo (100+ productos): $10,000 - $20,000 (ejemplo: 15000)
-- Blog personal: $1,500 - $4,000 (ejemplo: 2750)
-- Blog corporativo: $3,000 - $7,000 (ejemplo: 5000)
+- Landing page simple (1-3 páginas): $300 
+- Landing page con diseño premium: $600
+- Sitio corporativo (5-10 páginas): $1000 
+- E-commerce básico (hasta 50 productos): $1500
+- E-commerce completo (100+ productos): $2000
+- Blog personal: $1000
+- Blog corporativo: $1500
+
+TIPOS DE WEB REFERENCIA (puedes modificar manualmente estos precios antes de enviar el prompt):
+- landing_page_basica: 300 USD — 1 a 3 secciones, copy sencillo y formulario
+- landing_page_premium: 600 USD — una página extensa con animaciones y diseño exclusivo
+- sitio_corporativo: 1000 USD — 6 a 10 páginas, secciones institucionales y blog básico
+- ecommerce_basico: 6200 USD — hasta 50 productos, carrito y pasarela estándar
+- ecommerce_completo: 1500 USD — 100+ productos, múltiples medios de pago e integraciones
+- portal_contenidos: 2000 USD — blog/noticias con categorías, búsqueda y comentarios
+- plataforma_membresias: 2000 USD — gestión de usuarios, pagos recurrentes y panel privado
+- web_personal_branding: 2400 USD — marca personal con storytelling y portfolio
 
 PRECIOS POR FUNCIONALIDAD (elige un número específico dentro del rango):
-- Carrito de compras básico: $500 - $2,000 (ejemplo: 1200)
-- Sistema de pagos (MercadoPago/PayPal): $300 - $1,500 (ejemplo: 800)
-- Panel de administración básico: $1,500 - $4,000 (ejemplo: 2750)
-- Panel de administración avanzado: $4,000 - $8,000 (ejemplo: 6000)
-- Sistema de usuarios/autenticación: $1,200 - $6,000 (ejemplo: 3600)
-- Blog/CMS: $1,500 - $4,000 (ejemplo: 2750)
-- Formularios de contacto: $100 - $500 (ejemplo: 300)
-- Chat en vivo: $500 - $5,000 (ejemplo: 2000)
-- Integración con APIs externas: $2,000 - $10,000 cada una (ejemplo: 5000)
+- Carrito de compras básico: $500)
+- Sistema de pagos (MercadoPago/PayPal): $300
+- Panel de administración básico: $1000 
+- Panel de administración avanzado: $1500
+- Sistema de usuarios/autenticación: $1000
+- Blog/CMS: $1000
+- Formularios de contacto: $100
+- Chat en vivo: $300
+- Integración con APIs externas: $300
 
 COMPLEJIDAD DE DISEÑO:
 - Básico (plantilla adaptada): +0% al precio base
@@ -107,6 +117,8 @@ REGLAS CRÍTICAS:
 4. El precio_total debe ser la SUMA EXACTA de todos los precios del desglose
 5. NO uses símbolos de dólar ($) en los números, solo números
 6. NO uses comas en los números, usa punto para decimales si es necesario
+7. Debes elegir el tipo de web más cercano de la tabla anterior y reportarlo en `caracteristicas_detectadas.tipo_sitio`
+8. Debes incluir `caracteristicas_detectadas.precio_tipo_sitio` con el precio base en USD como NÚMERO (ejemplo: 3200)
 
 FORMATO DE RESPUESTA (responde ÚNICAMENTE con JSON válido):
 
@@ -130,7 +142,8 @@ FORMATO DE RESPUESTA (responde ÚNICAMENTE con JSON válido):
     "paginas": 5,
     "funcionalidades": ["e-commerce", "blog"],
     "integraciones": ["MercadoPago"],
-    "tipo_sitio": "landing page",
+    "tipo_sitio": "landing_page_premium",
+    "precio_tipo_sitio": 3200,
     "complejidad_diseno": "medio"
   }}
 }}
@@ -212,6 +225,23 @@ def _normalize_presupuesto_data(data: Dict[str, Any]) -> Dict[str, Any]:
                 if numbers:
                     carac["paginas"] = int(numbers[0])
                     logger.warning(f"paginas era un string, normalizado a: {carac['paginas']}")
+            
+            # Normalizar precio de tipo de sitio
+            precio_tipo = carac.get("precio_tipo_sitio")
+            if isinstance(precio_tipo, list):
+                precio_list = [x for x in precio_tipo if isinstance(x, (int, float))]
+                if precio_list:
+                    carac["precio_tipo_sitio"] = float(precio_list[0])
+                    logger.warning(
+                        f"precio_tipo_sitio era una lista, normalizado a: {carac['precio_tipo_sitio']}"
+                    )
+            elif isinstance(precio_tipo, str):
+                numbers = re.findall(r'\d+\.?\d*', precio_tipo.replace(',', ''))
+                if numbers:
+                    carac["precio_tipo_sitio"] = float(numbers[0])
+                    logger.warning(
+                        f"precio_tipo_sitio era un string, normalizado a: {carac['precio_tipo_sitio']}"
+                    )
     
     return data
 
@@ -412,7 +442,10 @@ def analyze_text_with_gemini(texto: str) -> Dict[str, Any]:
             presupuesto_data["caracteristicas_detectadas"] = {
                 "paginas": 0,
                 "funcionalidades": [],
-                "integraciones": []
+                "integraciones": [],
+                "tipo_sitio": None,
+                "precio_tipo_sitio": None,
+                "complejidad_diseno": None
             }
             
         if "texto_descriptivo" not in presupuesto_data:
@@ -510,7 +543,10 @@ def generate_presupuesto(texto: str) -> Dict[str, Any]:
         "caracteristicas_detectadas": presupuesto_data.get("caracteristicas_detectadas", {
             "paginas": 0,
             "funcionalidades": [],
-            "integraciones": []
+            "integraciones": [],
+            "tipo_sitio": None,
+            "precio_tipo_sitio": None,
+            "complejidad_diseno": None
         })
     }
     

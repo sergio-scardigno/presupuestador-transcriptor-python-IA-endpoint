@@ -1,10 +1,11 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi import APIRouter, UploadFile, File, HTTPException, Depends, Security
 from fastapi.responses import JSONResponse
 import os
 import logging
 from dotenv import load_dotenv
 from app.models.schemas import TranscribeResponse
 from app.services.transcriber import transcribe_audio, save_uploaded_file
+from app.auth import validate_api_token, api_key_header
 
 load_dotenv()
 
@@ -17,12 +18,18 @@ MAX_FILE_SIZE_MB = 10
 
 
 @router.post("/transcribe", response_model=TranscribeResponse)
-async def transcribe_endpoint(audio: UploadFile = File(...)):
+async def transcribe_endpoint(
+    audio: UploadFile = File(...),
+    api_key: str = Security(api_key_header)
+):
     """
     Endpoint para transcribir audio a texto usando Whisper.
     
     Acepta archivos de audio (WAV, MP3, WebM, etc.) y devuelve el texto transcrito.
+    Requiere el header x-api-key con un token válido.
     """
+    # Validar el token
+    validate_api_token(api_key)
     temp_file_path = None
     
     try:

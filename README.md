@@ -257,5 +257,6 @@ docker run -d --name presupuestador-test -p 8000:8000 `
   -e CORS_ORIGINS=http://localhost:3000 `
   sergioscardigno82/presupuestador-api:latest
 
-  docker build --no-cache -t sergioscardigno82/presupuestador-api:latest .
+docker build --no-cache -t sergioscardigno82/presupuestador-api:latest .
 docker push sergioscardigno82/presupuestador-api:latest
+

@@ -11,6 +11,7 @@ if sys.platform == 'win32':
 
 # URL del servicio (por defecto localhost, se puede cambiar con variable de entorno)
 BASE_URL = os.getenv("API_URL", "http://localhost:8000")
+API_ACCESS_TOKEN = os.getenv("API_ACCESS_TOKEN")
 
 def probar_health_check():
     """Prueba el endpoint de health check"""
@@ -37,10 +38,14 @@ def probar_presupuesto(texto: str, nombre: str):
     
     try:
         payload = {"texto": texto}
+        headers = {"Content-Type": "application/json"}
+        if API_ACCESS_TOKEN:
+            headers["x-api-key"] = API_ACCESS_TOKEN
+
         response = requests.post(
             f"{BASE_URL}/api/presupuesto",
             json=payload,
-            headers={"Content-Type": "application/json"},
+            headers=headers,
             timeout=630  # 10.5 minutos (600s de Gemini + 30s de margen)
         )
         
@@ -52,6 +57,9 @@ def probar_presupuesto(texto: str, nombre: str):
             print(f"Precio Total: ${data['presupuesto']['precio_total']} {data['presupuesto']['moneda']}")
             print(f"Páginas: {data['caracteristicas_detectadas'].get('paginas', 'N/A')}")
             print(f"Tipo de Sitio: {data['caracteristicas_detectadas'].get('tipo_sitio', 'N/A')}")
+            precio_tipo = data['caracteristicas_detectadas'].get('precio_tipo_sitio')
+            if precio_tipo is not None:
+                print(f"Precio referencial del tipo de sitio: ${precio_tipo} USD")
             print()
             print("Desglose:")
             for item in data['presupuesto']['desglose']:
