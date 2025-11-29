@@ -108,17 +108,24 @@ app.add_middleware(
 # Importar y registrar routers de forma segura
 logger.info("Importando routers...")
 try:
-    from app.routers import transcribe, presupuesto
+    from app.routers import transcribe, presupuesto, convert_image
     logger.info("✓ Módulos de routers importados")
     
     # Registrar routers
     app.include_router(transcribe.router)
     app.include_router(presupuesto.router)
+    app.include_router(convert_image.router)
     logger.info("✓ Routers registrados correctamente")
     
 except ImportError as e:
-    logger.error(f"✗ Error de importación de routers: {e}", exc_info=True)
-    logger.warning("⚠ Servidor iniciará sin endpoints de transcripción/presupuesto")
+    logger.error("=" * 60)
+    logger.error("✗ ERROR CRÍTICO: No se pudieron importar los routers")
+    logger.error(f"Error: {e}")
+    logger.error("=" * 60)
+    logger.error("SOLUCIÓN: Instala las dependencias con: pip install -r requirements.txt")
+    logger.error("Si usas venv, asegúrate de activarlo primero")
+    logger.warning("⚠ Servidor iniciará SIN endpoints de API (/api/*)")
+    logger.warning("⚠ Solo estarán disponibles los endpoints básicos (/, /health)")
 except AttributeError as e:
     logger.error(f"✗ Error de atributo al importar routers: {e}", exc_info=True)
     logger.warning("⚠ Servidor iniciará sin algunos endpoints")
@@ -144,7 +151,8 @@ async def root():
             "docs": "/docs",
             "redoc": "/redoc",
             "transcribe": "/api/transcribe",
-            "presupuesto": "/api/presupuesto"
+            "presupuesto": "/api/presupuesto",
+            "convert-image": "/api/convert-image"
         },
         "documentation": {
             "swagger_ui": "/docs",
@@ -171,6 +179,7 @@ async def startup_event():
     logger.info("  - GET  /docs (Swagger UI)")
     logger.info("  - POST /api/transcribe")
     logger.info("  - POST /api/presupuesto")
+    logger.info("  - POST /api/convert-image")
     logger.info("=" * 60)
 
 

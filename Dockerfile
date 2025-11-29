@@ -21,6 +21,9 @@ ENV PYTHONUNBUFFERED=1 \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     git \
+    libjpeg-dev \
+    zlib1g-dev \
+    libpng-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Crear directorio de trabajo
@@ -37,7 +40,8 @@ RUN pip install --user --no-cache-dir --timeout=300 \
     google-generativeai>=0.3.0 \
     pydantic>=2.9.2 \
     python-dotenv>=1.0.1 \
-    requests>=2.31.0
+    requests>=2.31.0 \
+    Pillow>=10.0.0
 
 # Instalar Whisper desde GitHub en pasos separados para mejor manejo de errores
 # Instalar dependencias de Whisper en pasos separados para evitar errores de I/O
@@ -85,6 +89,9 @@ ENV PYTHONUNBUFFERED=1 \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     curl \
+    libjpeg62-turbo \
+    zlib1g \
+    libpng16-16 \
     && rm -rf /var/lib/apt/lists/*
 
 # Crear usuario no-root para seguridad

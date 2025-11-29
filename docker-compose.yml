@@ -9,6 +9,8 @@ services:
     ports:
       - "8000:8000"
     environment:
+      # Configuración de autenticación API
+      - API_ACCESS_TOKEN=${API_ACCESS_TOKEN}
       # Configuración de Google Gemini
       - GEMINI_API_KEY=${GEMINI_API_KEY}
       - GEMINI_MODEL=${GEMINI_MODEL:-gemini-1.5-flash}
